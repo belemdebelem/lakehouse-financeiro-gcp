@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import logging
+import os
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -253,9 +254,13 @@ def main() -> None:
         project_id=settings.project_id,
         cloud_enabled=settings.cloud_logging_enabled,
     )
+    default_date = datetime.now(timezone.utc).date()
+    ingestion_date = date.fromisoformat(os.getenv("INGESTION_DATE", default_date.isoformat()))
     started = perf_counter()
     try:
-        result = ingest_directory(Path("data/sample"), settings)
+        result = ingest_directory(
+            Path("data/sample"), settings, ingestion_date=ingestion_date
+        )
     except Exception as exc:
         _log(
             LOGGER,

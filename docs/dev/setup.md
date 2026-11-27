@@ -65,6 +65,14 @@ set -a; source .env; set +a
 uv run python -m lakehouse.ingestion
 ```
 
+`INGESTION_DATE` (YYYY-MM-DD) define o prefixo
+`landing/<entidade>/ingestion_date=...` e deve ser o mesmo valor usado na
+carga e no workflow; sem ele, a ingestão usa a data atual. Exemplo:
+
+```bash
+INGESTION_DATE=2026-11-26 uv run python -m lakehouse.ingestion
+```
+
 O comando valida os CSVs versionados, calcula SHA-256, grava metadados no
 objeto e envia cada arquivo para
 `landing/<entidade>/ingestion_date=YYYY-MM-DD/<arquivo>`. A precondição

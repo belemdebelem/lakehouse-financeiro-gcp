@@ -8,6 +8,7 @@ from google.api_core.exceptions import PreconditionFailed
 from lakehouse.config import Settings
 from lakehouse.generation import DEFAULT_SEED, generate_dataset, write_dataset
 from lakehouse.ingestion import (
+    BatchResult,
     IngestionError,
     ObjectAlreadyExistsError,
     ReadError,
@@ -16,6 +17,7 @@ from lakehouse.ingestion import (
     build_object_path,
     checksum,
     ingest_directory,
+    main,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -225,3 +227,27 @@ def test_logs_identify_batch_and_file(tmp_path: Path, caplog):
         "contracts",
         "installments",
     }
+
+
+def test_main_uses_ingestion_date_from_environment(monkeypatch):
+    captured: dict[str, object] = {}
+
+    monkeypatch.setenv("INGESTION_DATE", "2026-11-26")
+    monkeypatch.setattr(Settings, "from_env", classmethod(lambda cls: make_settings()))
+    monkeypatch.setattr("lakehouse.ingestion.configure_logging", lambda **_: None)
+
+    def fake_ingest_directory(source_dir, settings, **kwargs):
+        captured["source_dir"] = source_dir
+        captured["ingestion_date"] = kwargs["ingestion_date"]
+        return BatchResult(
+            bucket_name=settings.gcs_bucket_name,
+            ingestion_date=kwargs["ingestion_date"],
+            uploads=(),
+        )
+
+    monkeypatch.setattr("lakehouse.ingestion.ingest_directory", fake_ingest_directory)
+
+    main()
+
+    assert captured["source_dir"] == Path("data/sample")
+    assert captured["ingestion_date"] == date(2026, 11, 26)
