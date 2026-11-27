@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS ops.ingestion_batches (
   started_at TIMESTAMP NOT NULL,
   finished_at TIMESTAMP,
   ingestion_date DATE NOT NULL,
-  PRIMARY KEY (batch_id, entity) NOT ENFORCED
+  PRIMARY KEY (batch_id, entity, ingestion_date) NOT ENFORCED
 )
 PARTITION BY ingestion_date
 CLUSTER BY entity;

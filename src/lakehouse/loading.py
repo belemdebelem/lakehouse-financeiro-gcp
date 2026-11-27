@@ -194,15 +194,17 @@ def _already_succeeded(
     settings: Settings,
     batch_id: str,
     entity: str,
+    ingestion_date: date,
 ) -> bool:
     query = f"""
 SELECT status
 FROM {_table_ref(settings.project_id, settings.bq_dataset_ops, 'ingestion_batches')}
-WHERE batch_id = @batch_id AND entity = @entity
+WHERE batch_id = @batch_id AND entity = @entity AND ingestion_date = @ingestion_date
 """
     params = [
         bigquery.ScalarQueryParameter("batch_id", "STRING", batch_id),
         bigquery.ScalarQueryParameter("entity", "STRING", entity),
+        bigquery.ScalarQueryParameter("ingestion_date", "DATE", ingestion_date),
     ]
     rows = list(
         bq_client.query(
@@ -268,7 +270,7 @@ def load_bronze_from_gcs(
         if metadata.get("ingestion_date") != ingestion_date.isoformat():
             raise LoadError(f"ingestion_date inconsistente em {source_file}")
 
-        if _already_succeeded(bq, settings, batch_id, entity):
+        if _already_succeeded(bq, settings, batch_id, entity, ingestion_date):
             _log(
                 log,
                 logging.INFO,

@@ -119,8 +119,9 @@ INGESTION_DATE=2026-11-17 uv run python -m lakehouse.loading
 A carga grava em `<entidade>_staging` com schema explícito e substitui o
 conteúdo da staging; em seguida aplica `MERGE` na tabela final pela chave
 de negócio. O lote é registrado em `ops.ingestion_batches` com `STARTED`,
-`SUCCEEDED` ou `FAILED`. Reexecutar um lote já `SUCCEEDED` não recarrega
-nem duplica registros.
+`SUCCEEDED` ou `FAILED`. Reexecutar um lote já `SUCCEEDED` na mesma
+`ingestion_date` não recarrega nem duplica registros; uma data nova com o
+mesmo conteúdo recarrega e atualiza `ingested_at`.
 
 O teste de integração controlado contra o BigQuery usa a data
 `2026-11-17` e é opt-in:

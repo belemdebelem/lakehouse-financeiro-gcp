@@ -36,7 +36,7 @@ class FakeBigQueryClient:
     def __init__(
         self,
         *,
-        succeeded: set[tuple[str, str]] | None = None,
+        succeeded: set[tuple[str, str, date]] | None = None,
         fail_merge: bool = False,
     ) -> None:
         self.succeeded = succeeded or set()
@@ -49,7 +49,7 @@ class FakeBigQueryClient:
         self.queries.append({"sql": sql, "job_config": job_config})
         params = {param.name: param.value for param in job_config.query_parameters}
         if "SELECT status" in sql:
-            key = (params["batch_id"], params["entity"])
+            key = (params["batch_id"], params["entity"], params["ingestion_date"])
             rows = [{"status": STATUS_SUCCEEDED}] if key in self.succeeded else []
             return FakeJob(rows)
         if "ingestion_batches" in sql:
@@ -106,12 +106,16 @@ def make_settings() -> Settings:
     )
 
 
-def make_metadata(entity: str, batch_id: str | None = None) -> dict[str, str]:
-    object_path = build_object_path(entity, f"{entity}.csv", INGESTION_DATE)
+def make_metadata(
+    entity: str,
+    batch_id: str | None = None,
+    ingestion_date: date = INGESTION_DATE,
+) -> dict[str, str]:
+    object_path = build_object_path(entity, f"{entity}.csv", ingestion_date)
     return {
         "batch_id": batch_id or build_batch_id(entity, "abc123"),
         "source_file": object_path,
-        "ingestion_date": INGESTION_DATE.isoformat(),
+        "ingestion_date": ingestion_date.isoformat(),
         "row_count": "10",
         "sha256": "abc123",
     }
@@ -143,6 +147,11 @@ def test_schemas_are_explicit_and_merge_uses_metadata():
     assert "@source_file" in merge
     assert "@ingested_at" in merge
     assert "@ingestion_date" in merge
+
+
+def test_batch_state_primary_key_includes_ingestion_date():
+    ddl = (REPO_ROOT / "sql/ops/ingestion_batches.sql").read_text()
+    assert "PRIMARY KEY (batch_id, entity, ingestion_date) NOT ENFORCED" in ddl
 
 
 def test_loads_all_entities_and_records_state(caplog):
@@ -190,7 +199,7 @@ def test_succeeded_batch_is_skipped_without_new_load():
     entity = "customers"
     metadata = make_metadata(entity)
     batch_id = metadata["batch_id"]
-    bq = FakeBigQueryClient(succeeded={(batch_id, entity)})
+    bq = FakeBigQueryClient(succeeded={(batch_id, entity, INGESTION_DATE)})
     storage_client = FakeStorageClient(
         {build_object_path(entity, f"{entity}.csv", INGESTION_DATE): metadata}
     )
@@ -207,6 +216,34 @@ def test_succeeded_batch_is_skipped_without_new_load():
     assert result.loads[0].status == STATUS_SUCCEEDED
     assert bq.loads == []
     assert bq.state_writes == []
+
+
+def test_same_batch_in_new_date_is_reloaded():
+    entity = "customers"
+    new_date = date(2026, 11, 25)
+    metadata = make_metadata(entity, ingestion_date=new_date)
+    batch_id = metadata["batch_id"]
+    bq = FakeBigQueryClient(succeeded={(batch_id, entity, INGESTION_DATE)})
+    storage_client = FakeStorageClient(
+        {build_object_path(entity, f"{entity}.csv", new_date): metadata}
+    )
+
+    result = load_bronze_from_gcs(
+        make_settings(),
+        new_date,
+        bq_client=bq,
+        storage_client=storage_client,
+        now=NOW,
+        entities=(entity,),
+    )
+
+    assert result.loads[0].status == STATUS_SUCCEEDED
+    assert len(bq.loads) == 1
+    assert [write["status"] for write in bq.state_writes] == [
+        STATUS_STARTED,
+        STATUS_SUCCEEDED,
+    ]
+    assert bq.state_writes[-1]["ingestion_date"] == new_date
 
 
 def test_failed_merge_is_recorded_as_failed():

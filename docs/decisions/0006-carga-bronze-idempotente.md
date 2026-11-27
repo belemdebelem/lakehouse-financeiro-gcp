@@ -37,8 +37,10 @@ de falha, `FAILED` com a mensagem de erro.
 
 ## Consequências
 
-- Reexecução do mesmo `batch_id` é ignorada quando o lote já está
-  `SUCCEEDED` em `ops`.
+- Reexecução do mesmo `batch_id` na mesma `ingestion_date` é ignorada
+  quando o lote já está `SUCCEEDED` em `ops`. Uma data nova com o mesmo
+  conteúdo recarrega a Bronze e atualiza `ingested_at`, mantendo o
+  freshness e as contagens por lote coerentes.
 - Falhas parciais não são marcadas como sucesso; o `MERGE` é determinístico
   pela chave de negócio, permitindo repetir a carga após correção.
 - A tabela `ingestion_date` particiona a Bronze e o cluster usa colunas de
