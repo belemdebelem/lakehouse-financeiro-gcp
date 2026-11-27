@@ -54,7 +54,12 @@ posterior executado pelo CD terminou sem mudanças.
 
 - As variáveis `GCP_PROJECT_ID`, `GCP_REGION`, `GCS_BUCKET_NAME`,
   `BQ_DATASET_*`, `GCP_WIF_PROVIDER`, `GCP_CI_SA`, `GCP_PIPELINE_SA` e
-  `GCP_DBT_SA` foram configuradas no GitHub.
+  `GCP_DBT_SA` foram configuradas no GitHub. O segredo `ALERT_EMAIL` é
+  passado como `TF_VAR_alert_email` nos jobs de `plan` e `apply` do CD para
+  manter o canal da Fase 9 no state.
+- A SA de CI também recebe `roles/monitoring.notificationChannelEditor` e
+  `roles/monitoring.alertPolicyEditor`, necessários para o refresh do canal
+  e da política de alerta no `plan` do CD.
 - O environment `demo` tem revisor obrigatório configurado; a aprovação
   humana foi exercitada no build dbt controlado.
 - O `apply` inicial foi executado localmente com ADC e criou 15 recursos.

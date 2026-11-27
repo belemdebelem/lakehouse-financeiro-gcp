@@ -11,6 +11,8 @@ locals {
     "roles/serviceusage.serviceUsageAdmin",
     "roles/storage.admin",
     "roles/bigquery.admin",
+    "roles/monitoring.notificationChannelEditor",
+    "roles/monitoring.alertPolicyEditor",
     "roles/iam.serviceAccountAdmin",
     "roles/iam.workloadIdentityPoolAdmin",
     "roles/iam.serviceAccountUser",

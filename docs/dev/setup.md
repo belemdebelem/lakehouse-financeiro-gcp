@@ -214,7 +214,10 @@ Configure como variáveis do repositório: `GCP_PROJECT_ID`, `GCP_REGION`,
 `GCS_BUCKET_NAME`, `BQ_DATASET_BRONZE`, `BQ_DATASET_SILVER`,
 `BQ_DATASET_GOLD`, `BQ_DATASET_OPS`, `GCP_WIF_PROVIDER`, `GCP_CI_SA`,
 `GCP_PIPELINE_SA` e `GCP_DBT_SA`. Nenhuma chave JSON é necessária.
-O `GITHUB_TOKEN` é suficiente para o Gitleaks.
+O `GITHUB_TOKEN` é suficiente para o Gitleaks. Configure também o segredo
+`ALERT_EMAIL`, usado como `TF_VAR_alert_email` nos jobs de `plan` e `apply`
+do CD; sem ele o `count` do canal de notificação vira zero e o plano propõe
+remover o recurso.
 
 ## Observabilidade (Fase 9)
 

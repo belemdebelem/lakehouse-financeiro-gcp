@@ -60,7 +60,7 @@ fixar o provider. Veja `docs/decisions/0009-ci-cd-wif-scanners-state.md`.
 |---|---|
 | `lakehouse-pipeline` | `storage.objectCreator` e `storage.objectViewer` no bucket; `bigquery.jobUser` no projeto; `bigquery.dataEditor` em `bronze` e `ops`; `logging.logWriter` no projeto. |
 | `lakehouse-dbt` | `bigquery.jobUser` no projeto; `bigquery.dataViewer` em `bronze`; `bigquery.dataEditor` em `bronze_dbt_test__audit`, `silver`, `silver_dev`, `gold`, `gold_dev` e `ops`; `logging.logWriter` no projeto. |
-| `lakehouse-ci` | `serviceusage.serviceUsageAdmin`, `storage.admin`, `bigquery.admin`, `iam.serviceAccountAdmin`, `iam.workloadIdentityPoolAdmin`, `iam.serviceAccountUser` e `resourcemanager.projectIamAdmin` no projeto, para `plan`/`apply` controlado. |
+| `lakehouse-ci` | `serviceusage.serviceUsageAdmin`, `storage.admin`, `bigquery.admin`, `monitoring.notificationChannelEditor`, `monitoring.alertPolicyEditor`, `iam.serviceAccountAdmin`, `iam.workloadIdentityPoolAdmin`, `iam.serviceAccountUser` e `resourcemanager.projectIamAdmin` no projeto, para `plan`/`apply` controlado. |
 | Principal WIF do repositório | `iam.workloadIdentityUser` nas três contas de serviço; restrito ao repositório e sem chaves JSON. |
 | Usuário local via ADC | Permissões administrativas necessárias para `plan`/`apply`, fora do Terraform e fora do repositório. |
 
